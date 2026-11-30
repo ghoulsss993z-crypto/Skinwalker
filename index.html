@@ -199,6 +199,90 @@ holes.forEach(h => h.classList.remove('up'));
 miniGameScreen.style.display = 'none';
 finalScreen.style.display = 'flex';
 });
+const nextBtn = document.createElement('button');
+nextBtn.className = 'back-btn';
+nextBtn.style.marginLeft = '10px';
+nextBtn.style.background = 'linear-gradient(45deg, #ff2a7a, #ff758f)';
+nextBtn.style.color = '#fff';
+nextBtn.style.border = 'none';
+nextBtn.innerText = 'Ещё игра: Лови ❤️ →';
+backToCatsBtn.parentNode.appendChild(nextBtn);
+const catchScreen = document.createElement('div');
+catchScreen.className = 'mini-game-screen';
+catchScreen.style.width = '100vw';
+catchScreen.style.height = '100vh';
+catchScreen.style.maxWidth = 'none';
+catchScreen.innerHTML = `<div class="game-header" style="position:fixed;top:25px;z-index:30;pointer-events:none;"><div class="game-title">Лови сердечки! ❤️🧺</div><div class="score-board">Поймано: <span id="catch-score">0</span></div></div><div id="basket" style="position:fixed;bottom:95px;left:50%;transform:translateX(-50%);font-size:56px;pointer-events:none;z-index:28;">🧺</div><button class="back-btn" id="exit-catch-btn" style="position:fixed;bottom:25px;z-index:35;">← Назад к мышкам 🐭</button>`;
+document.body.appendChild(catchScreen);
+const basket = document.getElementById('basket');
+const catchScoreEl = document.getElementById('catch-score');
+const exitCatchBtn = document.getElementById('exit-catch-btn');
+let catchScore = 0;
+let catchRunning = false;
+let spawnInt = null;
+function moveBasket(x) {
+if (!catchRunning) return;
+const clamped = Math.max(40, Math.min(window.innerWidth - 40, x));
+basket.style.left = clamped + 'px';
+}
+window.addEventListener('pointermove', (e) => moveBasket(e.clientX));
+window.addEventListener('pointerdown', (e) => moveBasket(e.clientX));
+function dropHeart() {
+if (!catchRunning) return;
+const item = document.createElement('div');
+const isBad = Math.random() < 0.25;
+item.innerText = isBad ? '⚡' : ['❤️', '💖', '💕', '🍓'][Math.floor(Math.random() * 4)];
+item.style.position = 'fixed';
+item.style.top = '-40px';
+item.style.left = (Math.random() * (window.innerWidth - 60) + 30) + 'px';
+item.style.fontSize = '34px';
+item.style.pointerEvents = 'none';
+item.style.zIndex = '27';
+catchScreen.appendChild(item);
+let y = -40;
+const speed = Math.random() * 3 + 3.5;
+const fall = setInterval(() => {
+if (!catchRunning) { clearInterval(fall); item.remove(); return; }
+y += speed;
+item.style.top = y + 'px';
+const bRect = basket.getBoundingClientRect();
+const iRect = item.getBoundingClientRect();
+if (iRect.bottom >= bRect.top + 10 && iRect.top <= bRect.bottom && iRect.right >= bRect.left && iRect.left <= iRect.right) {
+clearInterval(fall);
+item.remove();
+if (isBad) {
+catchScore = Math.max(0, catchScore - 2);
+spawnBonk(bRect.left + 25, bRect.top);
+} else {
+catchScore++;
+spawnClickHearts(bRect.left + 25, bRect.top);
+}
+catchScoreEl.innerText = catchScore;
+} else if (y > window.innerHeight) {
+clearInterval(fall);
+item.remove();
+}
+}, 16);
+}
+nextBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+isGameRunning = false;
+clearTimeout(moleTimer);
+holes.forEach(h => h.classList.remove('up'));
+miniGameScreen.style.display = 'none';
+catchScreen.style.display = 'flex';
+catchRunning = true;
+spawnInt = setInterval(dropHeart, 650);
+});
+exitCatchBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+catchRunning = false;
+clearInterval(spawnInt);
+catchScreen.style.display = 'none';
+miniGameScreen.style.display = 'flex';
+isGameRunning = true;
+peep();
+});
 </script>
 </body>
 </html>
