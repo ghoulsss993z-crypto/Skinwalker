@@ -799,3 +799,102 @@ document.getElementById('ttt-back-btn').addEventListener('pointerdown', (e) => {
 </script>
 </body>
 </html>
+const mainStack = document.querySelector('#final-screen .btn-stack');
+mainStack.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;max-height:42vh;overflow-y:auto;padding:6px 10px 20px;touch-action:pan-y;z-index:35;';
+let coins = Number(localStorage.getItem('sonya_coins') || 0);
+let ownedItems = JSON.parse(localStorage.getItem('sonya_items') || '[]');
+const walletBadge = document.createElement('div');
+walletBadge.style.cssText = 'position:fixed;top:15px;right:15px;background:rgba(255,42,122,0.28);border:2px solid #ff4d88;padding:8px 16px;border-radius:30px;font-weight:900;font-size:16px;z-index:50;backdrop-filter:blur(6px);box-shadow:0 0 15px rgba(255,51,119,0.5);pointer-events:none;';
+walletBadge.innerHTML = '🐾 <span id="coin-bal">' + coins + '</span>';
+document.body.appendChild(walletBadge);
+function addCoins(amount) {
+if (amount <= 0) return;
+coins += amount;
+localStorage.setItem('sonya_coins', coins);
+document.getElementById('coin-bal').innerText = coins;
+}
+const shopBtn = document.createElement('button');
+shopBtn.className = 'games-btn';
+shopBtn.style.background = 'linear-gradient(45deg, #f7971e, #ffd200)';
+shopBtn.style.color = '#2b102f';
+shopBtn.innerText = '🛍️ Магазин вкусняшек';
+mainStack.prepend(shopBtn);
+const shopScreen = document.createElement('div');
+shopScreen.className = 'mini-game-screen';
+shopScreen.innerHTML = `<div class="game-header"><div class="game-title">Магазин для Соняши 🛍️</div><div style="font-size:14px;color:#ffd6e7;">Зарабатывай 🐾 в играх и покупай вкусняшки!</div></div><div id="shop-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;max-height:48vh;overflow-y:auto;padding:5px;touch-action:pan-y;margin-bottom:15px;"></div><div class="btn-stack"><button class="back-btn" id="shop-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(shopScreen);
+const shopItems = [
+{ id: 'straw', icon: '🍓', name: 'Клубничка в шоколаде', price: 15 },
+{ id: 'bubble', icon: '🧋', name: 'Бабл-ти', price: 25 },
+{ id: 'cake', icon: '🍰', name: 'Нежный тортик', price: 40 },
+{ id: 'sushi', icon: '🍣', name: 'Сет роллов', price: 60 },
+{ id: 'plush', icon: '🧸', name: 'Огромный мишка', price: 90 },
+{ id: 'crown', icon: '👑', name: 'Корона принцессы', price: 150 }
+];
+function renderShop() {
+const grid = document.getElementById('shop-grid');
+grid.innerHTML = '';
+shopItems.forEach(item => {
+const bought = ownedItems.includes(item.id);
+const card = document.createElement('div');
+card.style.cssText = 'background:rgba(255,255,255,0.12);border:2px solid ' + (bought ? '#4cd964' : '#ff4d88') + ';border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;';
+card.innerHTML = `<div style="font-size:38px;">${item.icon}</div><div style="font-size:13px;font-weight:800;line-height:1.2;">${item.name}</div><div style="font-size:13px;font-weight:900;color:${bought ? '#4cd964' : '#ffd200'};">${bought ? 'Куплено ✅' : '🐾 ' + item.price}</div>`;
+card.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+if (bought) { spawnBonk(e.clientX, e.clientY, 'Уже твоё! 💖'); return; }
+if (coins < item.price) { spawnBonk(e.clientX, e.clientY, 'Мало 🐾! Играй ещё'); playTone(180, 'sawtooth', 0.2, 0.14, 90); return; }
+coins -= item.price;
+localStorage.setItem('sonya_coins', coins);
+document.getElementById('coin-bal').innerText = coins;
+ownedItems.push(item.id);
+localStorage.setItem('sonya_items', JSON.stringify(ownedItems));
+spawnClickHearts(e.clientX, e.clientY);
+playTone(660, 'sine', 0.3, 0.16, 990);
+renderShop();
+});
+grid.appendChild(card);
+});
+}
+let prevScores = { m: 0, c: 0, p: 0, mem: 0, f: 0, cup: 0, rps: 0, slot: 0 };
+setInterval(() => {
+const cur = {
+m: Number(document.getElementById('mole-score')?.innerText || 0),
+c: Number(document.getElementById('catch-score')?.innerText || 0),
+p: Number(document.getElementById('purr-score')?.innerText || 0),
+mem: Number(document.getElementById('mem-score')?.innerText || 0),
+f: Number(document.getElementById('fast-score')?.innerText || 0),
+cup: Number(document.getElementById('cup-streak')?.innerText || 0),
+rps: Number(document.getElementById('rps-wins')?.innerText || 0),
+slot: Number(document.getElementById('slot-wins')?.innerText || 0)
+};
+if (cur.m > prevScores.m) addCoins((cur.m - prevScores.m) * 2);
+if (cur.c > prevScores.c) addCoins(cur.c - prevScores.c);
+if (cur.p > prevScores.p) addCoins(1);
+if (cur.mem > prevScores.mem) addCoins((cur.mem - prevScores.mem) * 3);
+if (cur.f > prevScores.f && cur.f % 5 === 0) addCoins(1);
+if (cur.cup > prevScores.cup) addCoins(3);
+if (cur.rps > prevScores.rps) addCoins(4);
+if (cur.slot > prevScores.slot) addCoins(15);
+prevScores = cur;
+}, 300);
+yesBtn.addEventListener('pointerdown', () => addCoins(5));
+const origRenderTtt = renderTtt;
+renderTtt = function() {
+origRenderTtt();
+if (tttOver && tttMsg.innerText.includes('победила')) addCoins(5);
+};
+shopBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'shop';
+renderShop();
+shopScreen.style.display = 'flex';
+});
+document.getElementById('shop-back-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+shopScreen.style.display = 'none';
+backToCats();
+});
+</script>
+</body>
+</html>
