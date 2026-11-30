@@ -457,8 +457,62 @@ e.stopPropagation();
 memScreen.style.display = 'none';
 backToCats();
 });
+const trollBtn = document.createElement('button');
+trollBtn.className = 'games-btn';
+trollBtn.innerText = 'Игра 5: Честный вопрос 😈';
+document.querySelector('#final-screen .btn-stack').appendChild(trollBtn);
+const trollScreen = document.createElement('div');
+trollScreen.className = 'mini-game-screen';
+trollScreen.innerHTML = `<div class="game-header"><div class="game-title" id="troll-title">Соняша, ты меня любишь? 🥺</div></div><div style="display:flex;gap:16px;align-items:center;justify-content:center;margin:25px 0 40px;min-height:120px;"><button class="games-btn" id="yes-btn" style="width:auto;padding:15px 32px;transition:transform 0.2s;">ДА! ❤️</button><button class="back-btn" id="no-btn" style="width:auto;padding:15px 28px;background:rgba(255,50,50,0.25);border-color:#ff4d4d;">Нет 😜</button></div><div class="btn-stack"><button class="back-btn" id="troll-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(trollScreen);
+const yesBtn = document.getElementById('yes-btn');
+const noBtn = document.getElementById('no-btn');
+const trollTitle = document.getElementById('troll-title');
+let yesScale = 1;
+const noPhrases = ['Не попадёшь! 😜', 'Ой, мимо! 🏃‍♂️', 'Ну куда ты жмёшь?! 😂', 'Кнопка сломалась 😈', 'Жми на ДА! ❤️'];
+function runAway(e) {
+if (e) e.stopPropagation();
+playTone(320, 'sawtooth', 0.12, 0.15, 620);
+noBtn.style.position = 'fixed';
+const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+noBtn.style.left = Math.max(20, Math.random() * maxX) + 'px';
+noBtn.style.top = Math.max(20, Math.random() * maxY) + 'px';
+noBtn.innerText = noPhrases[Math.floor(Math.random() * noPhrases.length)];
+yesScale += 0.15;
+yesBtn.style.transform = 'scale(' + yesScale + ')';
+}
+noBtn.addEventListener('pointerdown', runAway);
+noBtn.addEventListener('mouseover', runAway);
+yesBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+noBtn.style.display = 'none';
+yesBtn.style.transform = 'scale(1.25)';
+trollTitle.innerHTML = 'Я так и знал! Люблю тебя! 💖🎉';
+const rect = yesBtn.getBoundingClientRect();
+spawnClickHearts(rect.left + rect.width / 2, rect.top + rect.height / 2);
+[523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.3, 0.15, f * 1.03), i * 100));
+});
+trollBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'troll';
+noBtn.style.position = 'static';
+noBtn.style.display = 'inline-block';
+noBtn.innerText = 'Нет 😜';
+yesScale = 1;
+yesBtn.style.transform = 'scale(1)';
+trollTitle.innerHTML = 'Соняша, ты меня любишь? 🥺';
+trollScreen.style.display = 'flex';
+});
+document.getElementById('troll-back-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+trollScreen.style.display = 'none';
+backToCats();
+});
 </script>
 </body>
 </html>
+
 
 
