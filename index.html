@@ -375,7 +375,90 @@ setTimeout(() => playTone(f, 'sine', 0.35, 0.14, f * 1.03), idx * 110);
 });
 }
 }, 200);
+const memBtn = document.createElement('button');
+memBtn.className = 'games-btn';
+memBtn.innerText = 'Игра 4: Найди пару 🃏🐱';
+document.querySelector('#final-screen .btn-stack').appendChild(memBtn);
+const memScreen = document.createElement('div');
+memScreen.className = 'mini-game-screen';
+memScreen.innerHTML = `<div class="game-header"><div class="game-title">Найди пару котикам! 🃏🐱</div><div class="score-board">Найдено: <span id="mem-score">0</span> / 4</div></div><div id="mem-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:320px;margin:15px 0 25px;"></div><div class="btn-stack"><button class="games-btn" id="mem-restart-btn">Заново 🔄</button><button class="back-btn" id="mem-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(memScreen);
+const memGrid = document.getElementById('mem-grid');
+const memScoreEl = document.getElementById('mem-score');
+let memCards = [];
+let flipped = [];
+let matchedCount = 0;
+let lockBoard = false;
+function initMemGame() {
+memGrid.innerHTML = '';
+flipped = [];
+matchedCount = 0;
+lockBoard = false;
+memScoreEl.innerText = '0';
+const icons = ['🐱', '😻', '🐟', '❤️', '🐱', '😻', '🐟', '❤️'].sort(() => Math.random() - 0.5);
+icons.forEach(icon => {
+const card = document.createElement('div');
+card.dataset.icon = icon;
+card.innerText = '🐾';
+card.style.cssText = 'height:72px;background:rgba(255,255,255,0.14);border:2px solid #ff4d88;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;transition:transform 0.2s,background 0.2s;';
+card.addEventListener('pointerdown', (e) => { e.stopPropagation(); flipMemCard(card); });
+memGrid.appendChild(card);
+});
+}
+function flipMemCard(card) {
+if (lockBoard || card.dataset.matched === '1' || flipped.includes(card)) return;
+card.innerText = card.dataset.icon;
+card.style.background = 'rgba(255,77,136,0.35)';
+card.style.transform = 'scale(1.06)';
+playTone(540, 'sine', 0.1, 0.12, 780);
+flipped.push(card);
+if (flipped.length === 2) {
+lockBoard = true;
+const [c1, c2] = flipped;
+if (c1.dataset.icon === c2.dataset.icon) {
+c1.dataset.matched = '1';
+c2.dataset.matched = '1';
+matchedCount++;
+memScoreEl.innerText = matchedCount;
+const rect = c2.getBoundingClientRect();
+spawnClickHearts(rect.left + 30, rect.top + 30);
+flipped = [];
+lockBoard = false;
+if (matchedCount === 4) {
+[523, 659, 784, 1046].forEach((f, idx) => { setTimeout(() => playTone(f, 'sine', 0.3, 0.15, f * 1.03), idx * 100); });
+}
+} else {
+setTimeout(() => {
+c1.innerText = '🐾';
+c2.innerText = '🐾';
+c1.style.background = 'rgba(255,255,255,0.14)';
+c2.style.background = 'rgba(255,255,255,0.14)';
+c1.style.transform = 'scale(1)';
+c2.style.transform = 'scale(1)';
+flipped = [];
+lockBoard = false;
+}, 650);
+}
+}
+}
+memBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'memory';
+memScreen.style.display = 'flex';
+initMemGame();
+});
+document.getElementById('mem-restart-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+initMemGame();
+});
+document.getElementById('mem-back-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+memScreen.style.display = 'none';
+backToCats();
+});
 </script>
 </body>
 </html>
+
 
