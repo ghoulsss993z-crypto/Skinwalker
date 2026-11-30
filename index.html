@@ -796,9 +796,6 @@ function resetTtt() { tttBoard = Array(9).fill(''); tttOver = false; tttMsg.inne
 tttBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); stopAllGames(); activeMode = 'ttt'; tttScreen.style.display = 'flex'; resetTtt(); });
 document.getElementById('ttt-restart-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); resetTtt(); });
 document.getElementById('ttt-back-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); tttScreen.style.display = 'none'; backToCats(); });
-</script>
-</body>
-</html>
 const mainStack = document.querySelector('#final-screen .btn-stack');
 mainStack.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;max-height:42vh;overflow-y:auto;padding:6px 10px 20px;touch-action:pan-y;z-index:35;';
 let coins = Number(localStorage.getItem('sonya_coins') || 0);
@@ -819,18 +816,6 @@ shopBtn.style.background = 'linear-gradient(45deg, #f7971e, #ffd200)';
 shopBtn.style.color = '#2b102f';
 shopBtn.innerText = '🛍️ Магазин вкусняшек';
 mainStack.prepend(shopBtn);
-const shopScreen = document.createElement('div');
-shopScreen.className = 'mini-game-screen';
-shopScreen.innerHTML = `<div class="game-header"><div class="game-title">Магазин для Соняши 🛍️</div><div style="font-size:14px;color:#ffd6e7;">Зарабатывай 🐾 в играх и покупай вкусняшки!</div></div><div id="shop-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;max-height:48vh;overflow-y:auto;padding:5px;touch-action:pan-y;margin-bottom:15px;"></div><div class="btn-stack"><button class="back-btn" id="shop-back-btn">← Назад к котикам ❤️</button></div>`;
-document.body.appendChild(shopScreen);
-const shopItems = [
-{ id: 'straw', icon: '🍓', name: 'Клубничка в шоколаде', price: 15 },
-{ id: 'bubble', icon: '🧋', name: 'Бабл-ти', price: 25 },
-{ id: 'cake', icon: '🍰', name: 'Нежный тортик', price: 40 },
-{ id: 'sushi', icon: '🍣', name: 'Сет роллов', price: 60 },
-{ id: 'plush', icon: '🧸', name: 'Огромный мишка', price: 90 },
-{ id: 'crown', icon: '👑', name: 'Корона принцессы', price: 150 }
-];
 function renderShop() {
 const grid = document.getElementById('shop-grid');
 grid.innerHTML = '';
