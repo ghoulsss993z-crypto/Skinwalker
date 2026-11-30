@@ -282,6 +282,49 @@ document.getElementById('open-catch-btn').addEventListener('pointerdown', (e) =>
 document.getElementById('mole-to-catch-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); startCatchGame(); });
 document.getElementById('mole-back-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); backToCats(); });
 document.getElementById('catch-back-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); backToCats(); });
+const catBtn = document.createElement('button');
+catBtn.className = 'games-btn';
+catBtn.innerText = 'Игра 3: Погладь котика 🐱💕';
+document.querySelector('#final-screen .btn-stack').appendChild(catBtn);
+const catGameScreen = document.createElement('div');
+catGameScreen.className = 'mini-game-screen';
+catGameScreen.innerHTML = `<div class="game-header"><div class="game-title">Погладь котика! 🐱✨</div><div class="score-board">Мурчание: <span id="purr-score">0</span>%</div></div><div id="pet-cat" style="font-size:115px;margin:20px 0;cursor:pointer;transition:transform 0.12s;filter:drop-shadow(0 0 20px rgba(255,102,163,0.7));">🐱</div><div id="cat-mood" style="font-size:18px;color:#ffd6e7;margin-bottom:25px;min-height:26px;">Погладь меня пальчиком! 🐾</div><div class="btn-stack"><button class="games-btn" id="feed-cat-btn">Дать вкусняшку 🐟 (+10%)</button><button class="back-btn" id="cat-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(catGameScreen);
+const petCat = document.getElementById('pet-cat');
+const purrScoreEl = document.getElementById('purr-score');
+const catMoodEl = document.getElementById('cat-mood');
+let purrScore = 0;
+const catPhrases = ["Мур-мур-мур... 😻", "Ещё погладь! 💖", "Какой кайф, Соняша! 🐾", "Обожаю, когда ты гладишь! ✨", "Мррррр ❤️"];
+function petAction(x, y, bonus) {
+purrScore += bonus;
+purrScoreEl.innerText = purrScore;
+petCat.innerText = purrScore >= 100 ? '😻' : '😸';
+petCat.style.transform = 'scale(1.18) rotate(' + (Math.random() * 14 - 7) + 'deg)';
+setTimeout(() => { petCat.style.transform = 'scale(1) rotate(0deg)'; }, 150);
+catMoodEl.innerText = purrScore >= 100 ? 'Максимальное мурчание! Котик счастлив! 🥰🎉' : catPhrases[Math.floor(Math.random() * catPhrases.length)];
+spawnClickHearts(x, y);
+}
+petCat.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+petAction(e.clientX, e.clientY, 5);
+});
+document.getElementById('feed-cat-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+const rect = petCat.getBoundingClientRect();
+petAction(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+catMoodEl.innerText = 'Ням-ням, вкусная рыбка! 🐟😋';
+});
+catBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'pet';
+catGameScreen.style.display = 'flex';
+});
+document.getElementById('cat-back-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+catGameScreen.style.display = 'none';
+backToCats();
+});
 </script>
 </body>
 </html>
