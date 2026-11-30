@@ -325,6 +325,57 @@ e.stopPropagation();
 catGameScreen.style.display = 'none';
 backToCats();
 });
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx = null;
+function playTone(freq, type, dur, vol, slideFreq) {
+if (!actx) actx = new AudioCtx();
+if (actx.state === 'suspended') actx.resume();
+const osc = actx.createOscillator();
+const gain = actx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq, actx.currentTime);
+if (slideFreq) osc.frequency.exponentialRampToValueAtTime(slideFreq, actx.currentTime + dur);
+gain.gain.setValueAtTime(vol, actx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+osc.connect(gain);
+gain.connect(actx.destination);
+osc.start();
+osc.stop(actx.currentTime + dur);
+}
+const origHearts = spawnClickHearts;
+spawnClickHearts = function(x, y) {
+origHearts(x, y);
+playTone(580 + Math.random() * 250, 'sine', 0.14, 0.12, 950);
+};
+const origBonk = spawnBonk;
+spawnBonk = function(x, y, text) {
+origBonk(x, y, text);
+if (text && text.includes('⚡')) {
+playTone(160, 'sawtooth', 0.3, 0.18, 55);
+} else {
+playTone(280, 'triangle', 0.14, 0.22, 85);
+}
+};
+const origPet = petAction;
+petAction = function(x, y, bonus) {
+origPet(x, y, bonus);
+playTone(420, 'sine', 0.28, 0.14, 680);
+setTimeout(() => playTone(680, 'sine', 0.25, 0.1, 520), 110);
+};
+document.querySelectorAll('button').forEach(btn => {
+btn.addEventListener('pointerdown', () => {
+playTone(480, 'sine', 0.08, 0.14, 720);
+});
+});
+const winCheck = setInterval(() => {
+if (finished) {
+clearInterval(winCheck);
+[523, 659, 783, 1046].forEach((f, idx) => {
+setTimeout(() => playTone(f, 'sine', 0.35, 0.14, f * 1.03), idx * 110);
+});
+}
+}, 200);
 </script>
 </body>
 </html>
+
