@@ -688,10 +688,114 @@ e.stopPropagation();
 rpsScreen.style.display = 'none';
 backToCats();
 });
+const slotBtn = document.createElement('button');
+slotBtn.className = 'games-btn';
+slotBtn.innerText = 'Игра 9: Кото-слоты 🎰💖';
+document.querySelector('#final-screen .btn-stack').appendChild(slotBtn);
+const slotScreen = document.createElement('div');
+slotScreen.className = 'mini-game-screen';
+slotScreen.innerHTML = `<div class="game-header"><div class="game-title" id="slot-msg">Крути барабан любви! 🎰</div><div class="score-board">Джекпоты: <span id="slot-wins">0</span></div></div><div style="display:flex;gap:12px;margin:20px 0 30px;background:rgba(255,255,255,0.1);padding:18px;border-radius:22px;border:2px solid #ff4d88;"><div class="reel" style="font-size:52px;width:65px;">❤️</div><div class="reel" style="font-size:52px;width:65px;">🐱</div><div class="reel" style="font-size:52px;width:65px;">💖</div></div><div class="btn-stack"><button class="games-btn" id="spin-btn">Крутить! 🎲</button><button class="back-btn" id="slot-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(slotScreen);
+const reels = document.querySelectorAll('.reel');
+const slotMsg = document.getElementById('slot-msg');
+const slotWinsEl = document.getElementById('slot-wins');
+let slotWins = 0;
+let spinning = false;
+const slotIcons = ['❤️', '🐱', '💖', '🐟', '🍓'];
+document.getElementById('spin-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+if (spinning) return;
+spinning = true;
+slotMsg.innerText = 'Крутим-вертим... 🎲✨';
+let ticks = 0;
+const spinInt = setInterval(() => {
+reels.forEach(r => { r.innerText = slotIcons[Math.floor(Math.random() * slotIcons.length)]; });
+playTone(300 + ticks * 25, 'sine', 0.06, 0.1, 450);
+ticks++;
+if (ticks > 14) {
+clearInterval(spinInt);
+spinning = false;
+const res = Array.from(reels).map(r => r.innerText);
+if (res[0] === res[1] && res[1] === res[2]) {
+slotWins++;
+slotWinsEl.innerText = slotWins;
+slotMsg.innerText = 'ДЖЕКПОТ ЛЮБВИ! Три в ряд! 🎉💖';
+spawnClickHearts(window.innerWidth / 2, window.innerHeight / 2);
+playTone(660, 'sine', 0.35, 0.16, 990);
+} else if (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) {
+slotMsg.innerText = 'Почти! Две совпали, крути ещё! 🔥';
+playTone(520, 'sine', 0.2, 0.12, 660);
+} else {
+slotMsg.innerText = 'Попробуй ещё разок! 🐾';
+}
+}
+}, 80);
+});
+slotBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'slots';
+slotScreen.style.display = 'flex';
+});
+document.getElementById('slot-back-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+slotScreen.style.display = 'none';
+backToCats();
+});
+const tttBtn = document.createElement('button');
+tttBtn.className = 'games-btn';
+tttBtn.innerText = 'Игра 10: Крестики-нолики ❤️🐱';
+document.querySelector('#final-screen .btn-stack').appendChild(tttBtn);
+const tttScreen = document.createElement('div');
+tttScreen.className = 'mini-game-screen';
+tttScreen.innerHTML = `<div class="game-header"><div class="game-title" id="ttt-msg">Твой ход: ❤️</div></div><div id="ttt-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:270px;margin:10px 0 25px;"></div><div class="btn-stack"><button class="games-btn" id="ttt-restart-btn">Новая партия 🔄</button><button class="back-btn" id="ttt-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(tttScreen);
+const tttGrid = document.getElementById('ttt-grid');
+const tttMsg = document.getElementById('ttt-msg');
+let tttBoard = Array(9).fill('');
+let tttOver = false;
+function checkTttWin(b, p) {
+const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+return lines.some(l => l.every(i => b[i] === p));
+}
+checkTttWin = function(b, p) {
+return '012,345,678,036,147,258,048,246'.split(',').some(line => line.split('').every(idx => b[Number(idx)] === p));
+};
+function renderTtt() {
+tttGrid.innerHTML = '';
+tttBoard.forEach((val, idx) => {
+const cell = document.createElement('div');
+cell.innerText = val;
+cell.style.cssText = 'height:82px;background:rgba(255,255,255,0.14);border:2px solid #ff4d88;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:38px;cursor:pointer;';
+cell.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+if (tttOver || tttBoard[idx]) return;
+tttBoard[idx] = '❤️';
+playTone(540, 'sine', 0.1, 0.12, 720);
+renderTtt();
+if (checkTttWin(tttBoard, '❤️')) { tttOver = true; tttMsg.innerText = 'Ты победила котика! 🎉💖'; spawnClickHearts(window.innerWidth / 2, window.innerHeight / 2); return; }
+if (!tttBoard.includes('')) { tttOver = true; tttMsg.innerText = 'Ничья! 🤝😸'; return; }
+tttOver = true;
+tttMsg.innerText = 'Котик думает... 🐱';
+setTimeout(() => {
+const empty = tttBoard.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+const pick = empty[Math.floor(Math.random() * empty.length)];
+tttBoard[pick] = '🐱';
+playTone(360, 'triangle', 0.1, 0.12, 280);
+tttOver = false;
+renderTtt();
+if (checkTttWin(tttBoard, '🐱')) { tttOver = true; tttMsg.innerText = 'Котик выиграл! 🐾😜'; }
+else if (!tttBoard.includes('')) { tttOver = true; tttMsg.innerText = 'Ничья! 🤝😸'; }
+else { tttMsg.innerText = 'Твой ход: ❤️'; }
+}, 400);
+});
+tttGrid.appendChild(cell);
+});
+}
+function resetTtt() { tttBoard = Array(9).fill(''); tttOver = false; tttMsg.innerText = 'Твой ход: ❤️'; renderTtt(); }
+tttBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); stopAllGames(); activeMode = 'ttt'; tttScreen.style.display = 'flex'; resetTtt(); });
+document.getElementById('ttt-restart-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); resetTtt(); });
+document.getElementById('ttt-back-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); tttScreen.style.display = 'none'; backToCats(); });
 </script>
 </body>
 </html>
-
-
-
-
