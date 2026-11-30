@@ -510,9 +510,188 @@ e.stopPropagation();
 trollScreen.style.display = 'none';
 backToCats();
 });
+const fastBtn = document.createElement('button');
+fastBtn.className = 'games-btn';
+fastBtn.innerText = 'Игра 6: Тапай котика 10 сек ⏱️';
+document.querySelector('#final-screen .btn-stack').appendChild(fastBtn);
+const fastScreen = document.createElement('div');
+fastScreen.className = 'mini-game-screen';
+fastScreen.innerHTML = `<div class="game-header"><div class="game-title">Тапай котика на скорость! ⏱️</div><div class="score-board">Время: <span id="fast-time">10</span>с | Клики: <span id="fast-score">0</span></div></div><div id="fast-cat" style="font-size:110px;margin:20px 0;cursor:pointer;transition:transform 0.08s;">🐱</div><div class="btn-stack"><button class="games-btn" id="fast-restart-btn">Заново 🔄</button><button class="back-btn" id="fast-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(fastScreen);
+const fastCat = document.getElementById('fast-cat');
+const fastTimeEl = document.getElementById('fast-time');
+const fastScoreEl = document.getElementById('fast-score');
+let fastScore = 0;
+let fastTime = 10;
+let fastTimer = null;
+let fastStarted = false;
+function resetFastGame() {
+clearInterval(fastTimer);
+fastScore = 0;
+fastTime = 10;
+fastStarted = false;
+fastTimeEl.innerText = '10';
+fastScoreEl.innerText = '0';
+fastCat.innerText = '🐱';
+}
+fastCat.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+if (fastTime <= 0) return;
+if (!fastStarted) {
+fastStarted = true;
+fastTimer = setInterval(() => {
+fastTime--;
+fastTimeEl.innerText = fastTime;
+if (fastTime <= 0) {
+clearInterval(fastTimer);
+fastCat.innerText = '😻';
+spawnBonk(window.innerWidth / 2, window.innerHeight / 2, 'Финиш! ' + fastScore + ' кликов! 🎉');
+}
+}, 1000);
+}
+fastScore++;
+fastScoreEl.innerText = fastScore;
+fastCat.innerText = fastScore % 2 === 0 ? '😸' : '😻';
+fastCat.style.transform = 'scale(1.18)';
+setTimeout(() => { fastCat.style.transform = 'scale(1)'; }, 70);
+spawnClickHearts(e.clientX, e.clientY);
+});
+fastBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'fast';
+resetFastGame();
+fastScreen.style.display = 'flex';
+});
+document.getElementById('fast-restart-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+resetFastGame();
+});
+document.getElementById('fast-back-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+clearInterval(fastTimer);
+fastScreen.style.display = 'none';
+backToCats();
+});
+const cupBtn = document.createElement('button');
+cupBtn.className = 'games-btn';
+cupBtn.innerText = 'Игра 7: Где котик? 🥤🐱';
+document.querySelector('#final-screen .btn-stack').appendChild(cupBtn);
+const cupScreen = document.createElement('div');
+cupScreen.className = 'mini-game-screen';
+cupScreen.innerHTML = `<div class="game-header"><div class="game-title" id="cup-msg">Угадай, где спрятался котик! 🐱</div><div class="score-board">Угадано подряд: <span id="cup-streak">0</span></div></div><div id="cups-row" style="display:flex;gap:18px;margin:25px 0 35px;"><div class="cup-item" style="font-size:68px;cursor:pointer;transition:transform 0.2s;">🥤</div><div class="cup-item" style="font-size:68px;cursor:pointer;transition:transform 0.2s;">🥤</div><div class="cup-item" style="font-size:68px;cursor:pointer;transition:transform 0.2s;">🥤</div></div><div class="btn-stack"><button class="games-btn" id="cup-next-btn">Спрятать снова 🔄</button><button class="back-btn" id="cup-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(cupScreen);
+const cupItems = document.querySelectorAll('.cup-item');
+const cupMsg = document.getElementById('cup-msg');
+const cupStreakEl = document.getElementById('cup-streak');
+let catCupIdx = 0;
+let cupStreak = 0;
+let cupAnswered = false;
+function hideCatInCup() {
+cupAnswered = false;
+catCupIdx = Math.floor(Math.random() * 3);
+cupMsg.innerText = 'Угадай, где спрятался котик! 🐱';
+cupItems.forEach(c => {
+c.innerText = '🥤';
+c.style.transform = 'scale(1)';
+});
+}
+cupItems.forEach((cup, idx) => {
+cup.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+if (cupAnswered) return;
+cupAnswered = true;
+if (idx === catCupIdx) {
+cup.innerText = '😻';
+cup.style.transform = 'scale(1.2)';
+cupStreak++;
+cupStreakEl.innerText = cupStreak;
+cupMsg.innerText = 'Ура, нашла котика! 🎉💖';
+const rect = cup.getBoundingClientRect();
+spawnClickHearts(rect.left + 30, rect.top + 30);
+[523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.3, 0.15, f * 1.03), i * 100));
+} else {
+cup.innerText = '💨';
+cupItems[catCupIdx].innerText = '🐱';
+cupStreak = 0;
+cupStreakEl.innerText = '0';
+cupMsg.innerText = 'Мимо! Котик был не там 😜';
+playTone(180, 'sawtooth', 0.25, 0.15, 90);
+}
+});
+});
+cupBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'cups';
+cupScreen.style.display = 'flex';
+hideCatInCup();
+});
+document.getElementById('cup-next-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+hideCatInCup();
+});
+document.getElementById('cup-back-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+cupScreen.style.display = 'none';
+backToCats();
+});
+const rpsBtn = document.createElement('button');
+rpsBtn.className = 'games-btn';
+rpsBtn.innerText = 'Игра 8: Камень-Ножницы-Котик ✌️🐱';
+document.querySelector('#final-screen .btn-stack').appendChild(rpsBtn);
+const rpsScreen = document.createElement('div');
+rpsScreen.className = 'mini-game-screen';
+rpsScreen.innerHTML = `<div class="game-header"><div class="game-title" id="rps-msg">Сыграй с котиком! 🐱</div><div class="score-board">Победы: <span id="rps-wins">0</span> | Котик: <span id="rps-bot">0</span></div></div><div id="rps-arena" style="font-size:58px;margin:15px 0 25px;min-height:70px;">❔ 🆚 🐱</div><div style="display:flex;gap:12px;margin-bottom:25px;"><button class="games-btn rps-pick" data-pick="0" style="width:76px;padding:14px 0;font-size:30px;">✊</button><button class="games-btn rps-pick" data-pick="1" style="width:76px;padding:14px 0;font-size:30px;">✌️</button><button class="games-btn rps-pick" data-pick="2" style="width:76px;padding:14px 0;font-size:30px;">🖐️</button></div><div class="btn-stack"><button class="back-btn" id="rps-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(rpsScreen);
+const rpsMsg = document.getElementById('rps-msg');
+const rpsArena = document.getElementById('rps-arena');
+const rpsWinsEl = document.getElementById('rps-wins');
+const rpsBotEl = document.getElementById('rps-bot');
+let rpsWins = 0;
+let rpsBot = 0;
+const rpsIcons = ['✊', '✌️', '🖐️'];
+document.querySelectorAll('.rps-pick').forEach(btn => {
+btn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+const player = Number(btn.dataset.pick);
+const bot = Math.floor(Math.random() * 3);
+rpsArena.innerText = rpsIcons[player] + ' 🆚 ' + rpsIcons[bot];
+if (player === bot) {
+rpsMsg.innerText = 'Ничья! Котик думает так же 😸';
+playTone(440, 'sine', 0.15, 0.12, 440);
+} else if ((player === 0 && bot === 1) || (player === 1 && bot === 2) || (player === 2 && bot === 0)) {
+rpsWins++;
+rpsWinsEl.innerText = rpsWins;
+rpsMsg.innerText = 'Ты победила котика! 🎉💖';
+const rect = rpsArena.getBoundingClientRect();
+spawnClickHearts(rect.left + rect.width / 2, rect.top + rect.height / 2);
+[523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.25, 0.14, f * 1.03), i * 90));
+} else {
+rpsBot++;
+rpsBotEl.innerText = rpsBot;
+rpsMsg.innerText = 'Котик перехитрил тебя! 🐾😜';
+playTone(220, 'triangle', 0.2, 0.14, 140);
+}
+});
+});
+rpsBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'rps';
+rpsArena.innerText = '❔ 🆚 🐱';
+rpsMsg.innerText = 'Сыграй с котиком! 🐱';
+rpsScreen.style.display = 'flex';
+});
+document.getElementById('rps-back-btn').addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+rpsScreen.style.display = 'none';
+backToCats();
+});
 </script>
 </body>
 </html>
+
 
 
 
