@@ -880,6 +880,43 @@ e.stopPropagation();
 shopScreen.style.display = 'none';
 backToCats();
 });
+const shelf = document.createElement('div');
+shelf.id = 'trophy-shelf';
+shelf.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:32px;margin-bottom:6px;font-size:26px;filter:drop-shadow(0 0 10px rgba(255,210,0,0.6));';
+const catsBox = document.querySelector('.cats-box');
+catsBox.parentNode.insertBefore(shelf, catsBox);
+shopItems.push(
+{ id: 'flowers', icon: '💐', name: 'Букет пионов', price: 75 },
+{ id: 'ring', icon: '💍', name: 'Волшебное колечко', price: 200 }
+);
+function updateShelf() {
+shelf.innerHTML = '';
+shopItems.forEach(item => {
+if (ownedItems.includes(item.id)) {
+const sp = document.createElement('span');
+sp.innerText = item.icon;
+shelf.appendChild(sp);
+}
+});
+}
+updateShelf();
+const origRenderShop = renderShop;
+renderShop = function() {
+origRenderShop();
+updateShelf();
+};
+const bonusBtn = document.createElement('button');
+bonusBtn.className = 'games-btn';
+bonusBtn.style.background = 'linear-gradient(45deg, #00c6ff, #0072ff)';
+bonusBtn.innerText = '🎁 Бонус от меня (+25 🐾)';
+shopScreen.querySelector('.btn-stack').prepend(bonusBtn);
+bonusBtn.addEventListener('pointerdown', (e) => {
+e.stopPropagation();
+addCoins(25);
+spawnClickHearts(e.clientX, e.clientY);
+playTone(660, 'sine', 0.25, 0.15, 880);
+bonusBtn.style.display = 'none';
+});
 </script>
 </body>
 </html>
