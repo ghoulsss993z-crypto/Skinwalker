@@ -926,5 +926,349 @@ playTone(660, 'sine', 0.25, 0.15, 880);
 bonusBtn.style.display = 'none';
 });
 </script>
+<script>
+// ===== ИНВЕНТАРЬ =====
+const FOOD = ['straw', 'bubble', 'cake', 'sushi'];
+// записочки: меняй на свои
+const NOTES = {
+straw: 'Сладкая, как ты 🍓',
+bubble: 'С тобой даже обычный день вкуснее 🧋',
+cake: 'Ты мой любимый кусочек счастья 🍰',
+sushi: 'Ты круче любых роллов 🍣',
+flowers: 'Эти пионы никогда не завянут 💐',
+plush: 'Обнимай мишку, пока меня нет рядом 🧸',
+crown: 'Ваше Высочество, вы прекрасны 👑',
+ring: 'Это колечко значит: ты моя самая-самая 💍'
+};
+function load(key, def) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch (e) { return def; } }
+const inv = load('sonya_inv', {});
+const tried = load('sonya_tried', []);
+function saveInv() {
+localStorage.setItem('sonya_inv', JSON.stringify(inv));
+localStorage.setItem('sonya_tried', JSON.stringify(tried));
+localStorage.setItem('sonya_items', JSON.stringify(ownedItems));
+localStorage.setItem('sonya_coins', coins);
+document.getElementById('coin-bal').innerText = coins;
+}
+// купленная раньше еда переезжает в инвентарь
+FOOD.forEach(id => {
+const i = ownedItems.indexOf(id);
+if (i !== -1) { ownedItems.splice(i, 1); inv[id] = (inv[id] || 0) + 1; }
+});
+saveInv();
+updateShelf();
+
+function makeCard(icon, name, label, onTap) {
+const card = document.createElement('div');
+card.style.cssText = 'background:rgba(255,255,255,0.12);border:2px solid #ff4d88;border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;';
+card.innerHTML = `<div style="font-size:36px;">${icon}</div><div style="font-size:13px;font-weight:800;">${name}</div><div style="font-size:13px;font-weight:900;color:#ffd200;">${label}</div>`;
+card.addEventListener('click', e => { e.stopPropagation(); onTap(e); });
+return card;
+}
+
+// новый магазин: еду можно покупать сколько угодно
+renderShop = function () {
+const grid = document.getElementById('shop-grid');
+grid.innerHTML = '';
+shopItems.forEach(item => {
+const food = FOOD.includes(item.id);
+const bought = !food && ownedItems.includes(item.id);
+const label = bought ? 'Куплено ✅' : '🐾 ' + item.price + (inv[item.id] ? ' · есть ' + inv[item.id] : '');
+grid.appendChild(makeCard(item.icon, item.name, label, e => {
+if (bought) return spawnBonk(e.clientX, e.clientY, 'Уже твоё! 💖');
+if (coins < item.price) return spawnBonk(e.clientX, e.clientY, 'Мало 🐾! Играй ещё');
+coins -= item.price;
+if (food) inv[item.id] = (inv[item.id] || 0) + 1;
+else ownedItems.push(item.id);
+saveInv();
+spawnClickHearts(e.clientX, e.clientY);
+renderShop();
+updateShelf();
+}));
+});
+};
+
+const invScreen = document.createElement('div');
+invScreen.className = 'mini-game-screen';
+invScreen.innerHTML = `<div class="game-header"><div class="game-title">Инвентарь Соняши 🎒</div><div class="score-board">Коллекция: <span id="inv-progress"></span></div></div><div id="inv-note" style="min-height:44px;margin-bottom:10px;color:#ffd6e7;font-weight:700;"></div><div id="inv-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;max-height:40vh;overflow-y:auto;padding:5px;touch-action:pan-y;margin-bottom:15px;"></div><div class="btn-stack"><button class="games-btn" id="inv-secret-btn">Открыть секрет 💌</button><button class="back-btn" id="inv-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(invScreen);
+
+function emojiRain(icon) {
+for (let i = 0; i < 25; i++) {
+const d = document.createElement('div');
+d.innerText = icon;
+d.style.cssText = 'position:fixed;top:-50px;font-size:34px;pointer-events:none;z-index:60;left:' + Math.random() * 90 + 'vw;';
+document.body.appendChild(d);
+d.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(115vh) rotate(360deg)' }],
+{ duration: 1500 + Math.random() * 1500, delay: Math.random() * 600, fill: 'forwards' }).onfinish = () => d.remove();
+}
+}
+
+function renderInv() {
+const grid = document.getElementById('inv-grid');
+grid.innerHTML = '';
+shopItems.forEach(item => {
+const food = FOOD.includes(item.id);
+if (food ? !inv[item.id] : !ownedItems.includes(item.id)) return;
+const label = food ? 'Съесть 😋 ×' + inv[item.id] : 'Использовать ✨';
+grid.appendChild(makeCard(item.icon, item.name, label, () => {
+if (food) inv[item.id]--;
+if (!tried.includes(item.id)) tried.push(item.id);
+saveInv();
+document.getElementById('inv-note').innerText = NOTES[item.id];
+emojiRain(item.icon);
+playTone(520, 'sine', 0.3, 0.15, 880);
+renderInv();
+}));
+});
+if (!grid.children.length) grid.innerHTML = '<div style="grid-column:1/-1;">Пока пусто. Загляни в магазин 🛍️</div>';
+document.getElementById('inv-progress').innerText = tried.length + ' / ' + shopItems.length;
+document.getElementById('inv-secret-btn').style.display = tried.length >= shopItems.length ? 'block' : 'none';
+}
+
+const invBtn = document.createElement('button');
+invBtn.className = 'games-btn';
+invBtn.innerText = '🎒 Инвентарь';
+shopBtn.after(invBtn);
+invBtn.addEventListener('click', e => {
+e.stopPropagation();
+stopAllGames();
+activeMode = 'inv';
+document.getElementById('inv-note').innerText = 'Попробуй всё, и откроется секрет 👀';
+renderInv();
+invScreen.style.display = 'flex';
+});
+document.getElementById('inv-back-btn').addEventListener('click', e => { e.stopPropagation(); backToCats(); });
+// секретное послание: напиши своё
+document.getElementById('inv-secret-btn').addEventListener('click', e => {
+e.stopPropagation();
+document.getElementById('inv-note').innerText = 'Соняша, ты собрала всё! А главный приз это я, и я весь твой ❤️';
+['❤️', '💖', '🐱'].forEach(emojiRain);
+});
+</script>
+<script>
+// ===== МИР КОТИКА =====
+(() => {
+const W = load('sonya_world', { food: 80, joy: 80, xp: 0, time: Date.now(), name: 'Пирожок', maze: 0, best: 0, ends: [], letters: [], spin: '' });
+const save = () => localStorage.setItem('sonya_world', JSON.stringify(W));
+const clamp = v => Math.max(0, Math.min(100, v));
+const scr = document.createElement('div');
+scr.className = 'mini-game-screen';
+scr.innerHTML = '<div class="game-header"><div class="game-title" id="w-title"></div></div><div id="w-body" style="width:100%;max-width:340px;max-height:58vh;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px;margin-bottom:12px;pointer-events:auto;"></div><div class="btn-stack"><button class="back-btn" id="w-back">← Назад</button></div>';
+document.body.appendChild(scr);
+const body = scr.querySelector('#w-body');
+let timer = null, inHub = true;
+function open(title) {
+clearInterval(timer);
+stopAllGames();
+inHub = false;
+activeMode = 'world';
+scr.style.display = 'flex';
+scr.querySelector('#w-title').innerText = title;
+body.innerHTML = '';
+body.scrollTop = 0;
+}
+function text(t) { const d = document.createElement('div'); d.style.cssText = 'font-size:16px;line-height:1.4;color:#ffd6e7;white-space:pre-line;'; d.innerText = t; body.appendChild(d); return d; }
+function button(t, fn) { const b = document.createElement('button'); b.className = 'games-btn'; b.style.flexShrink = '0'; b.innerText = t; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); body.appendChild(b); return b; }
+scr.querySelector('#w-back').addEventListener('click', e => { e.stopPropagation(); clearInterval(timer); if (inHub) { scr.style.display = 'none'; backToCats(); } else hub(); });
+
+function hub() {
+open('Мир котика 🌍');
+inHub = true;
+button('🐱 Мой питомец', pet);
+button('🗺️ Лабиринт', maze);
+button('🐾 Прыгающий котик', jump);
+button('📖 История с выбором', () => story('start'));
+button('💌 Открой, когда...', letters);
+button('🎡 Колесо удачи', wheel);
+button('🏆 Достижения', awards);
+}
+
+// ----- питомец -----
+function decay() {
+const hours = (Date.now() - W.time) / 3600000;
+W.food = clamp(W.food - hours * 4);
+W.joy = clamp(W.joy - hours * 3);
+W.time = Date.now();
+save();
+}
+function pet(msg) {
+decay();
+open('Питомец: ' + W.name + ' 🐱');
+const lvl = Math.floor(W.xp / 50) + 1;
+const face = text(W.food < 30 ? '😿' : W.joy < 30 ? '😾' : lvl >= 10 ? '🦁' : '😺');
+face.style.fontSize = Math.min(60 + lvl * 8, 140) + 'px';
+text(`Уровень ${lvl} · опыт ${W.xp % 50}/50\nСытость ${Math.round(W.food)}% · Радость ${Math.round(W.joy)}%`);
+text(typeof msg === 'string' ? msg : W.food < 30 ? 'Я голодный...' : 'Мур! Я скучал 💕');
+const care = (food, joy, xp, say) => { W.food = clamp(W.food + food); W.joy = clamp(W.joy + joy); W.xp += xp; save(); playTone(520, 'sine', 0.2, 0.13, 800); pet(say); };
+button('🥣 Покормить кашей', () => W.food >= 100 ? pet('Я наелся!') : care(10, 0, 3, 'Ну, каша так каша 😸'));
+shopItems.filter(i => FOOD.includes(i.id) && inv[i.id]).forEach(i => button(`${i.icon} Угостить ×${inv[i.id]}`, () => { inv[i.id]--; saveInv(); care(30, 15, 20, 'ВКУСНЯТИНА! 😻'); }));
+button('🧶 Поиграть', () => W.food < 15 ? pet('Сначала покорми меня') : care(-8, 20, 8, 'Клубок мой! 🧶'));
+button('✏️ Дать имя', () => { const n = prompt('Как назовём котика?', W.name); if (n && n.trim()) { W.name = n.trim().slice(0, 14); save(); } pet(); });
+}
+
+// ----- лабиринт -----
+function maze() {
+open('Лабиринт: уровень ' + (W.maze + 1) + ' 🗺️');
+const n = Math.min(7 + Math.floor(W.maze / 2) * 2, 15);
+const g = Array.from({ length: n }, () => Array(n).fill(1));
+(function dig(x, y) {
+g[y][x] = 0;
+[[2,0],[-2,0],[0,2],[0,-2]].sort(() => Math.random() - 0.5).forEach(([dx, dy]) => {
+const a = x + dx, b = y + dy;
+if (a > 0 && b > 0 && a < n - 1 && b < n - 1 && g[b][a]) { g[y + dy / 2][x + dx / 2] = 0; dig(a, b); }
+});
+})(1, 1);
+let x = 1, y = 1, done = false;
+text('Доведи котика до сердечка');
+const field = document.createElement('div');
+const size = Math.floor(Math.min(300, window.innerWidth * 0.8, window.innerHeight * 0.34) / n);
+field.style.cssText = `display:grid;grid-template-columns:repeat(${n},${size}px);flex-shrink:0;font-size:${size * 0.75}px;line-height:${size}px;`;
+body.appendChild(field);
+const draw = () => field.innerHTML = g.map((row, j) => row.map((wall, i) => `<div style="height:${size}px;background:${wall ? '#ff4d88' : 'rgba(255,255,255,0.1)'}">${i === x && j === y ? '🐱' : i === n - 2 && j === n - 2 ? '❤️' : ''}</div>`).join('')).join('');
+draw();
+const pad = document.createElement('div');
+pad.style.cssText = 'display:grid;grid-template-columns:repeat(3,64px);gap:6px;flex-shrink:0;';
+body.appendChild(pad);
+[['', 0, 0], ['⬆️', 0, -1], ['', 0, 0], ['⬅️', -1, 0], ['⬇️', 0, 1], ['➡️', 1, 0]].forEach(([icon, dx, dy]) => {
+const b = document.createElement(icon ? 'button' : 'div');
+if (icon) { b.className = 'back-btn'; b.innerText = icon; b.addEventListener('click', e => {
+e.stopPropagation();
+if (done || g[y + dy][x + dx]) return;
+x += dx; y += dy; draw();
+if (x === n - 2 && y === n - 2) { done = true; W.maze++; save(); addCoins(10); spawnClickHearts(window.innerWidth / 2, window.innerHeight / 2); button('Дальше ➡️ (+10 🐾)', maze).scrollIntoView(); }
+}); }
+pad.appendChild(b);
+});
+}
+
+// ----- прыгающий котик -----
+function jump() {
+open('Прыгающий котик 🐾');
+text('Тапай по полю, чтобы лететь');
+const c = document.createElement('canvas');
+c.width = 300; c.height = 360;
+c.style.cssText = 'background:rgba(255,255,255,0.08);border-radius:18px;flex-shrink:0;max-width:100%;max-height:40vh;touch-action:none;';
+body.appendChild(c);
+const info = text('Рекорд: ' + W.best);
+const ctx = c.getContext('2d');
+let y = 180, v = 0, score = 0, run = false, pipes = [], tick = 0;
+c.addEventListener('pointerdown', e => {
+e.stopPropagation();
+if (!run) { y = 180; score = 0; pipes = []; tick = 0; run = true; }
+v = -5;
+});
+function draw() {
+ctx.clearRect(0, 0, 300, 360);
+ctx.fillStyle = '#ff4d88';
+pipes.forEach(p => { ctx.fillRect(p.x, 0, 40, p.gap); ctx.fillRect(p.x, p.gap + 120, 40, 360); });
+ctx.font = '30px sans-serif';
+ctx.fillText('🐱', 50, y + 10);
+ctx.fillStyle = '#fff';
+ctx.fillText(score, 140, 40);
+}
+draw();
+timer = setInterval(() => {
+if (activeMode !== 'world') return clearInterval(timer);
+if (!run) return;
+v += 0.3; y += v;
+if (tick++ % 90 === 0) pipes.push({ x: 300, gap: 40 + Math.random() * 160, passed: false });
+pipes.forEach(p => {
+p.x -= 2.2;
+if (!p.passed && p.x < 25) { p.passed = true; score++; addCoins(1); }
+if (p.x < 75 && p.x + 40 > 55 && (y - 10 < p.gap || y + 10 > p.gap + 120)) run = false;
+});
+pipes = pipes.filter(p => p.x > -40);
+if (y < 0 || y > 360) run = false;
+if (!run) { W.best = Math.max(W.best, score); save(); info.innerText = `Счёт: ${score} · Рекорд: ${W.best}\nТапни, чтобы заново`; playTone(160, 'sawtooth', 0.3, 0.15, 60); }
+draw();
+}, 16);
+}
+
+// ----- история -----
+const S = {
+start: ['Ночью котик будит тебя: из города пропали все сердечки!', ['Идти в тёмный лес 🌲', 'forest'], ['Лезть на крышу 🌙', 'roof']],
+forest: ['В лесу сидит сова. Она знает дорогу, но просит услугу.', ['Помочь сове 🦉', 'owl'], ['Идти самой 🚶‍♀️', 'swamp']],
+roof: ['С крыши видно замок из облаков и воздушный шар.', ['Лететь на шаре 🎈', 'castle'], ['Спросить луну 🌝', 'moon']],
+owl: ['Сова рада! Она приводит тебя к пещере, где храпит дракон.', ['Прокрасться тихо 🤫', 'sneak'], ['Разбудить и поговорить 🐉', 'dragon']],
+swamp: ['Ты забрела в болото. Лягушка-король предлагает сделку.', ['Спеть ему 🎤', 'frog'], ['Убежать к замку 🏰', 'castle']],
+moon: ['Луна шепчет: сердечки у того, кому одиноко.', ['Искать дракона 🐉', 'dragon'], ['Искать в замке 🏰', 'castle']],
+castle: ['В замке Тучка-грустинка прячет сердечки в сундуке.', ['Обнять тучку 🤗', 'hug'], ['Забрать сундук 📦', 'chest']],
+sneak: ['Финал «Ниндзя» 🥷\nТы унесла сердечки, а дракон даже не проснулся.'],
+dragon: ['Финал «Подружка дракона» 🐉\nЕму просто было одиноко. Теперь вы пьёте чай по пятницам.'],
+frog: ['Финал «Звезда болота» 🐸\nЛягушки в восторге и сами несут тебе сердечки.'],
+hug: ['Финал «Самое доброе сердце» 🌈\nТучка стала радугой, а сердечки вернулись домой.'],
+chest: ['Финал «Пиратка» 🏴‍☠️\nСундук твой, но внутри только записка: «а обнять?»']
+};
+function story(key) {
+open('История 📖');
+const [t, ...choices] = S[key];
+text(t);
+choices.forEach(([label, next]) => button(label, () => story(next)));
+if (!choices.length) {
+if (!W.ends.includes(key)) { W.ends.push(key); save(); addCoins(15); }
+text(`Открыто финалов: ${W.ends.length} из 5`);
+button('Пройти заново 🔄', () => story('start'));
+}
+}
+
+// ----- письма (пиши свои тексты) -----
+const L = [
+['Тебе грустно 🥺', 'Эй. Плохой день не навсегда. Напиши мне, я рядом.'],
+['Не можешь уснуть 🌙', 'Закрой глаза и посчитай котиков. На десятом я пожелаю тебе спокойной ночи.'],
+['Скучаешь 💭', 'Я, скорее всего, тоже. Напиши первой, я не кусаюсь.'],
+['Завтра контрольная 📚', 'Ты справишься. А если нет, это всего лишь оценка, ты всё равно умничка.'],
+['Злишься на меня 😤', 'Давай поговорим. Мне важнее ты, чем быть правым.'],
+['Хочешь улыбнуться 😄', 'Котик пытался поймать свой хвост и подал на него в суд.']
+];
+function letters() {
+open('Открой, когда... 💌');
+L.forEach(([title, msg], i) => button((W.letters.includes(i) ? '📭 ' : '✉️ ') + title, () => {
+if (!W.letters.includes(i)) { W.letters.push(i); save(); }
+open(title); text(msg); button('К письмам', letters);
+}));
+}
+
+// ----- колесо -----
+function wheel() {
+open('Колесо удачи 🎡');
+const icon = text('🎡'); icon.style.fontSize = '90px';
+const today = new Date().toDateString();
+if (W.spin === today) return text('Сегодня уже крутила. Приходи завтра!');
+const res = text('Один бесплатный раз в день');
+const b = button('Крутить!', () => {
+b.disabled = true; W.spin = today; save();
+let t = 0;
+const prizes = [['🐾 +10', () => addCoins(10)], ['🐾 +30', () => addCoins(30)], ['🐾 +100', () => addCoins(100)], ['🍓 Клубничка', () => { inv.straw = (inv.straw || 0) + 1; saveInv(); }], ['🧋 Бабл-ти', () => { inv.bubble = (inv.bubble || 0) + 1; saveInv(); }], ['🍰 Тортик', () => { inv.cake = (inv.cake || 0) + 1; saveInv(); }]];
+timer = setInterval(() => {
+const p = prizes[Math.floor(Math.random() * prizes.length)];
+res.innerText = p[0];
+playTone(300 + t * 30, 'sine', 0.06, 0.1, 450);
+if (++t > 18) { clearInterval(timer); p[1](); res.innerText = 'Тебе выпало: ' + p[0] + ' 🎉'; }
+}, 90);
+});
+}
+
+// ----- достижения -----
+function awards() {
+open('Достижения 🏆');
+[['Заботливая хозяйка: питомец 5 уровня', W.xp >= 200],
+['Штурман: 5 лабиринтов', W.maze >= 5],
+['Летающий кот: 10 очков', W.best >= 10],
+['Все финалы истории', W.ends.length >= 5],
+['Прочитаны все письма', W.letters.length >= L.length],
+['Гурман: вся коллекция', tried.length >= shopItems.length],
+['Богачка: 300 🐾', coins >= 300]
+].forEach(([name, ok]) => text((ok ? '✅ ' : '🔒 ') + name));
+}
+
+const btn = document.createElement('button');
+btn.className = 'games-btn';
+btn.style.background = 'linear-gradient(45deg,#8e2de2,#ff2a7a)';
+btn.innerText = '🌍 Мир котика (НОВОЕ)';
+mainStack.prepend(btn);
+btn.addEventListener('click', e => { e.stopPropagation(); hub(); });
+})();
+</script>
 </body>
 </html>
