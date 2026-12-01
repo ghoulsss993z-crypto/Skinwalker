@@ -18,7 +18,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: radial-gra
 .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff4d88, #ff0055); border-radius: 20px; transition: width 0.2s ease; }
 .click-heart { position: fixed; pointer-events: none; font-size: 28px; z-index: 20; animation: burst 0.9s ease-out forwards; }
 @keyframes burst { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot)); opacity: 0; } }
-.final-screen { display: none; flex-direction: column; align-items: center; z-index: 15; padding: 20px; animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+.final-screen { display: none; flex-direction: column; align-items: center; z-index: 15; padding: 20px; animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .cats-box { width: 220px; height: 160px; margin-bottom: 10px; filter: drop-shadow(0 0 25px rgba(255, 102, 163, 0.6)); animation: cuddle 2s ease-in-out infinite; }
 @keyframes cuddle { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.03); } }
@@ -28,7 +28,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: radial-gra
 .games-btn { background: linear-gradient(45deg, #ff2a7a, #ff758f); color: #fff; border: none; padding: 14px 22px; font-size: 16px; font-weight: 800; border-radius: 50px; cursor: pointer; box-shadow: 0 0 20px rgba(255, 42, 122, 0.6); transition: transform 0.15s; pointer-events: auto; width: 100%; }
 .games-btn:active { transform: scale(0.94); }
 .back-btn { background: rgba(255, 255, 255, 0.15); color: #ffd6e7; border: 1px solid rgba(255, 153, 187, 0.4); padding: 12px 22px; font-size: 15px; font-weight: 700; border-radius: 30px; cursor: pointer; pointer-events: auto; width: 100%; }
-.mini-game-screen { display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 25; width: 100%; max-width: 450px; padding: 20px; animation: popIn 0.5s ease forwards; }
+.mini-game-screen { display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 25; width: 100%; max-width: 450px; padding: 20px; animation: popIn 0.5s ease; }
 .game-header { margin-bottom: 20px; pointer-events: none; }
 .game-title { font-size: 24px; font-weight: 900; color: #ff85b3; text-shadow: 0 0 15px rgba(255, 51, 119, 0.7); margin-bottom: 8px; }
 .score-board { font-size: 18px; font-weight: 800; color: #fff; background: rgba(255, 255, 255, 0.12); padding: 8px 20px; border-radius: 20px; display: inline-block; }
@@ -47,8 +47,8 @@ body { font-family: system-ui, -apple-system, sans-serif; background: radial-gra
 </div>
 <div class="progress-wrap" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
 <div class="final-screen" id="final-screen">
-<svg class="cats-box" viewBox="0 0 300 220" xmlns="http://w3.org">
-<path d="M150 45 C150 35, 135 25, 125 35 C115 45, 130 60, 150 75 C170 60, 185 45, 175 35 C165 25, 150 35, 150 45 Z" fill="#ff2a7a"><animateTransform attributeName="transform" type="scale" additive="sum" values="1 1; 1.15 1.15; 1 1" dur="1s" repeatCount="indefinite" origin="150 50"/></path>
+<svg class="cats-box" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(150 50)"><g><animateTransform attributeName="transform" type="scale" values="1;1.15;1" dur="1s" repeatCount="indefinite"/><g transform="translate(-150 -50)"><path d="M150 45 C150 35, 135 25, 125 35 C115 45, 130 60, 150 75 C170 60, 185 45, 175 35 C165 25, 150 35, 150 45 Z" fill="#ff2a7a"></path></g></g></g>
 <g transform="translate(55, 75)">
 <polygon points="15,35 25,5 45,25" fill="#fff"/><polygon points="65,25 85,5 95,35" fill="#fff"/><polygon points="22,30 27,13 40,25" fill="#ffb3c6"/><polygon points="70,25 83,13 88,30" fill="#ffb3c6"/>
 <ellipse cx="55" cy="95" rx="42" ry="45" fill="#fff"/><circle cx="55" cy="50" r="38" fill="#fff"/>
@@ -187,7 +187,7 @@ clearTimeout(moleTimer);
 clearInterval(spawnInt);
 holes.forEach(h => h.classList.remove('up'));
 moleScreen.style.display = 'none';
-catchScreen.style.display = 'none';
+document.querySelectorAll('.mini-game-screen').forEach(s => s.style.display = 'none');
 finalScreen.style.display = 'none';
 }
 function startMoleGame() {
@@ -277,11 +277,11 @@ stopAllGames();
 activeMode = 'cats';
 finalScreen.style.display = 'flex';
 }
-document.getElementById('open-mole-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); startMoleGame(); });
-document.getElementById('open-catch-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); startCatchGame(); });
-document.getElementById('mole-to-catch-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); startCatchGame(); });
-document.getElementById('mole-back-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); backToCats(); });
-document.getElementById('catch-back-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); backToCats(); });
+document.getElementById('open-mole-btn').addEventListener('click', (e) => { e.stopPropagation(); startMoleGame(); });
+document.getElementById('open-catch-btn').addEventListener('click', (e) => { e.stopPropagation(); startCatchGame(); });
+document.getElementById('mole-to-catch-btn').addEventListener('click', (e) => { e.stopPropagation(); startCatchGame(); });
+document.getElementById('mole-back-btn').addEventListener('click', (e) => { e.stopPropagation(); backToCats(); });
+document.getElementById('catch-back-btn').addEventListener('click', (e) => { e.stopPropagation(); backToCats(); });
 const catBtn = document.createElement('button');
 catBtn.className = 'games-btn';
 catBtn.innerText = 'Игра 3: Погладь котика 🐱💕';
@@ -296,7 +296,7 @@ const catMoodEl = document.getElementById('cat-mood');
 let purrScore = 0;
 const catPhrases = ["Мур-мур-мур... 😻", "Ещё погладь! 💖", "Какой кайф, Соняша! 🐾", "Обожаю, когда ты гладишь! ✨", "Мррррр ❤️"];
 function petAction(x, y, bonus) {
-purrScore += bonus;
+purrScore = Math.min(100, purrScore + bonus);
 purrScoreEl.innerText = purrScore;
 petCat.innerText = purrScore >= 100 ? '😻' : '😸';
 petCat.style.transform = 'scale(1.18) rotate(' + (Math.random() * 14 - 7) + 'deg)';
@@ -308,19 +308,19 @@ petCat.addEventListener('pointerdown', (e) => {
 e.stopPropagation();
 petAction(e.clientX, e.clientY, 5);
 });
-document.getElementById('feed-cat-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('feed-cat-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 const rect = petCat.getBoundingClientRect();
 petAction(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
 catMoodEl.innerText = 'Ням-ням, вкусная рыбка! 🐟😋';
 });
-catBtn.addEventListener('pointerdown', (e) => {
+catBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 stopAllGames();
 activeMode = 'pet';
 catGameScreen.style.display = 'flex';
 });
-document.getElementById('cat-back-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('cat-back-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 catGameScreen.style.display = 'none';
 backToCats();
@@ -389,7 +389,9 @@ let memCards = [];
 let flipped = [];
 let matchedCount = 0;
 let lockBoard = false;
+let memTimeout = null;
 function initMemGame() {
+clearTimeout(memTimeout);
 memGrid.innerHTML = '';
 flipped = [];
 matchedCount = 0;
@@ -428,7 +430,7 @@ if (matchedCount === 4) {
 [523, 659, 784, 1046].forEach((f, idx) => { setTimeout(() => playTone(f, 'sine', 0.3, 0.15, f * 1.03), idx * 100); });
 }
 } else {
-setTimeout(() => {
+memTimeout = setTimeout(() => {
 c1.innerText = '🐾';
 c2.innerText = '🐾';
 c1.style.background = 'rgba(255,255,255,0.14)';
@@ -441,18 +443,18 @@ lockBoard = false;
 }
 }
 }
-memBtn.addEventListener('pointerdown', (e) => {
+memBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 stopAllGames();
 activeMode = 'memory';
 memScreen.style.display = 'flex';
 initMemGame();
 });
-document.getElementById('mem-restart-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('mem-restart-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 initMemGame();
 });
-document.getElementById('mem-back-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('mem-back-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 memScreen.style.display = 'none';
 backToCats();
@@ -484,8 +486,9 @@ yesBtn.style.transform = 'scale(' + yesScale + ')';
 }
 noBtn.addEventListener('pointerdown', runAway);
 noBtn.addEventListener('mouseover', runAway);
-yesBtn.addEventListener('pointerdown', (e) => {
+yesBtn.addEventListener('click', (e) => {
 e.stopPropagation();
+if (noBtn.style.display !== 'none') addCoins(5);
 noBtn.style.display = 'none';
 yesBtn.style.transform = 'scale(1.25)';
 trollTitle.innerHTML = 'Я так и знал! Люблю тебя! 💖🎉';
@@ -493,7 +496,7 @@ const rect = yesBtn.getBoundingClientRect();
 spawnClickHearts(rect.left + rect.width / 2, rect.top + rect.height / 2);
 [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.3, 0.15, f * 1.03), i * 100));
 });
-trollBtn.addEventListener('pointerdown', (e) => {
+trollBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 stopAllGames();
 activeMode = 'troll';
@@ -505,7 +508,7 @@ yesBtn.style.transform = 'scale(1)';
 trollTitle.innerHTML = 'Соняша, ты меня любишь? 🥺';
 trollScreen.style.display = 'flex';
 });
-document.getElementById('troll-back-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('troll-back-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 trollScreen.style.display = 'none';
 backToCats();
@@ -556,18 +559,18 @@ fastCat.style.transform = 'scale(1.18)';
 setTimeout(() => { fastCat.style.transform = 'scale(1)'; }, 70);
 spawnClickHearts(e.clientX, e.clientY);
 });
-fastBtn.addEventListener('pointerdown', (e) => {
+fastBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 stopAllGames();
 activeMode = 'fast';
 resetFastGame();
 fastScreen.style.display = 'flex';
 });
-document.getElementById('fast-restart-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('fast-restart-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 resetFastGame();
 });
-document.getElementById('fast-back-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('fast-back-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 clearInterval(fastTimer);
 fastScreen.style.display = 'none';
@@ -620,18 +623,18 @@ playTone(180, 'sawtooth', 0.25, 0.15, 90);
 }
 });
 });
-cupBtn.addEventListener('pointerdown', (e) => {
+cupBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 stopAllGames();
 activeMode = 'cups';
 cupScreen.style.display = 'flex';
 hideCatInCup();
 });
-document.getElementById('cup-next-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('cup-next-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 hideCatInCup();
 });
-document.getElementById('cup-back-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('cup-back-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 cupScreen.style.display = 'none';
 backToCats();
@@ -675,7 +678,7 @@ playTone(220, 'triangle', 0.2, 0.14, 140);
 }
 });
 });
-rpsBtn.addEventListener('pointerdown', (e) => {
+rpsBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 stopAllGames();
 activeMode = 'rps';
@@ -683,7 +686,7 @@ rpsArena.innerText = '❔ 🆚 🐱';
 rpsMsg.innerText = 'Сыграй с котиком! 🐱';
 rpsScreen.style.display = 'flex';
 });
-document.getElementById('rps-back-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('rps-back-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 rpsScreen.style.display = 'none';
 backToCats();
@@ -702,7 +705,7 @@ const slotWinsEl = document.getElementById('slot-wins');
 let slotWins = 0;
 let spinning = false;
 const slotIcons = ['❤️', '🐱', '💖', '🐟', '🍓'];
-document.getElementById('spin-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('spin-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 if (spinning) return;
 spinning = true;
@@ -731,13 +734,13 @@ slotMsg.innerText = 'Попробуй ещё разок! 🐾';
 }
 }, 80);
 });
-slotBtn.addEventListener('pointerdown', (e) => {
+slotBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 stopAllGames();
 activeMode = 'slots';
 slotScreen.style.display = 'flex';
 });
-document.getElementById('slot-back-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('slot-back-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 slotScreen.style.display = 'none';
 backToCats();
@@ -754,13 +757,11 @@ const tttGrid = document.getElementById('ttt-grid');
 const tttMsg = document.getElementById('ttt-msg');
 let tttBoard = Array(9).fill('');
 let tttOver = false;
+let tttTimeout = null;
 function checkTttWin(b, p) {
 const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 return lines.some(l => l.every(i => b[i] === p));
 }
-checkTttWin = function(b, p) {
-return '012,345,678,036,147,258,048,246'.split(',').some(line => line.split('').every(idx => b[Number(idx)] === p));
-};
 function renderTtt() {
 tttGrid.innerHTML = '';
 tttBoard.forEach((val, idx) => {
@@ -773,11 +774,11 @@ if (tttOver || tttBoard[idx]) return;
 tttBoard[idx] = '❤️';
 playTone(540, 'sine', 0.1, 0.12, 720);
 renderTtt();
-if (checkTttWin(tttBoard, '❤️')) { tttOver = true; tttMsg.innerText = 'Ты победила котика! 🎉💖'; spawnClickHearts(window.innerWidth / 2, window.innerHeight / 2); return; }
+if (checkTttWin(tttBoard, '❤️')) { tttOver = true; tttMsg.innerText = 'Ты победила котика! 🎉💖'; addCoins(5); spawnClickHearts(window.innerWidth / 2, window.innerHeight / 2); return; }
 if (!tttBoard.includes('')) { tttOver = true; tttMsg.innerText = 'Ничья! 🤝😸'; return; }
 tttOver = true;
 tttMsg.innerText = 'Котик думает... 🐱';
-setTimeout(() => {
+tttTimeout = setTimeout(() => {
 const empty = tttBoard.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
 const pick = empty[Math.floor(Math.random() * empty.length)];
 tttBoard[pick] = '🐱';
@@ -792,14 +793,27 @@ else { tttMsg.innerText = 'Твой ход: ❤️'; }
 tttGrid.appendChild(cell);
 });
 }
-function resetTtt() { tttBoard = Array(9).fill(''); tttOver = false; tttMsg.innerText = 'Твой ход: ❤️'; renderTtt(); }
-tttBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); stopAllGames(); activeMode = 'ttt'; tttScreen.style.display = 'flex'; resetTtt(); });
-document.getElementById('ttt-restart-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); resetTtt(); });
-document.getElementById('ttt-back-btn').addEventListener('pointerdown', (e) => { e.stopPropagation(); tttScreen.style.display = 'none'; backToCats(); });
+function resetTtt() { clearTimeout(tttTimeout); tttBoard = Array(9).fill(''); tttOver = false; tttMsg.innerText = 'Твой ход: ❤️'; renderTtt(); }
+tttBtn.addEventListener('click', (e) => { e.stopPropagation(); stopAllGames(); activeMode = 'ttt'; tttScreen.style.display = 'flex'; resetTtt(); });
+document.getElementById('ttt-restart-btn').addEventListener('click', (e) => { e.stopPropagation(); resetTtt(); });
+document.getElementById('ttt-back-btn').addEventListener('click', (e) => { e.stopPropagation(); tttScreen.style.display = 'none'; backToCats(); });
 const mainStack = document.querySelector('#final-screen .btn-stack');
 mainStack.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;max-height:42vh;overflow-y:auto;padding:6px 10px 20px;touch-action:pan-y;z-index:35;';
-let coins = Number(localStorage.getItem('sonya_coins') || 0);
-let ownedItems = JSON.parse(localStorage.getItem('sonya_items') || '[]');
+let coins = Number(localStorage.getItem('sonya_coins')) || 0;
+let ownedItems = [];
+try { ownedItems = JSON.parse(localStorage.getItem('sonya_items')) || []; } catch (e) {}
+const shopItems = [
+{ id: 'straw', icon: '🍓', name: 'Клубничка в шоколаде', price: 15 },
+{ id: 'bubble', icon: '🧋', name: 'Бабл-ти', price: 25 },
+{ id: 'cake', icon: '🍰', name: 'Нежный тортик', price: 40 },
+{ id: 'sushi', icon: '🍣', name: 'Сет роллов', price: 60 },
+{ id: 'plush', icon: '🧸', name: 'Огромный мишка', price: 90 },
+{ id: 'crown', icon: '👑', name: 'Корона принцессы', price: 150 }
+];
+const shopScreen = document.createElement('div');
+shopScreen.className = 'mini-game-screen';
+shopScreen.innerHTML = `<div class="game-header"><div class="game-title">Магазин для Соняши 🛍️</div><div style="font-size:14px;color:#ffd6e7;">Зарабатывай 🐾 в играх и покупай вкусняшки!</div></div><div id="shop-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;max-height:46vh;overflow-y:auto;padding:5px;touch-action:pan-y;margin-bottom:15px;"></div><div class="btn-stack"><button class="back-btn" id="shop-back-btn">← Назад к котикам ❤️</button></div>`;
+document.body.appendChild(shopScreen);
 const walletBadge = document.createElement('div');
 walletBadge.style.cssText = 'position:fixed;top:15px;right:15px;background:rgba(255,42,122,0.28);border:2px solid #ff4d88;padding:8px 16px;border-radius:30px;font-weight:900;font-size:16px;z-index:50;backdrop-filter:blur(6px);box-shadow:0 0 15px rgba(255,51,119,0.5);pointer-events:none;';
 walletBadge.innerHTML = '🐾 <span id="coin-bal">' + coins + '</span>';
@@ -824,7 +838,7 @@ const bought = ownedItems.includes(item.id);
 const card = document.createElement('div');
 card.style.cssText = 'background:rgba(255,255,255,0.12);border:2px solid ' + (bought ? '#4cd964' : '#ff4d88') + ';border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;';
 card.innerHTML = `<div style="font-size:38px;">${item.icon}</div><div style="font-size:13px;font-weight:800;line-height:1.2;">${item.name}</div><div style="font-size:13px;font-weight:900;color:${bought ? '#4cd964' : '#ffd200'};">${bought ? 'Куплено ✅' : '🐾 ' + item.price}</div>`;
-card.addEventListener('pointerdown', (e) => {
+card.addEventListener('click', (e) => {
 e.stopPropagation();
 if (bought) { spawnBonk(e.clientX, e.clientY, 'Уже твоё! 💖'); return; }
 if (coins < item.price) { spawnBonk(e.clientX, e.clientY, 'Мало 🐾! Играй ещё'); playTone(180, 'sawtooth', 0.2, 0.14, 90); return; }
@@ -856,26 +870,20 @@ if (cur.m > prevScores.m) addCoins((cur.m - prevScores.m) * 2);
 if (cur.c > prevScores.c) addCoins(cur.c - prevScores.c);
 if (cur.p > prevScores.p) addCoins(1);
 if (cur.mem > prevScores.mem) addCoins((cur.mem - prevScores.mem) * 3);
-if (cur.f > prevScores.f && cur.f % 5 === 0) addCoins(1);
+if (cur.f > prevScores.f) addCoins(Math.floor(cur.f / 5) - Math.floor(prevScores.f / 5));
 if (cur.cup > prevScores.cup) addCoins(3);
 if (cur.rps > prevScores.rps) addCoins(4);
 if (cur.slot > prevScores.slot) addCoins(15);
 prevScores = cur;
 }, 300);
-yesBtn.addEventListener('pointerdown', () => addCoins(5));
-const origRenderTtt = renderTtt;
-renderTtt = function() {
-origRenderTtt();
-if (tttOver && tttMsg.innerText.includes('победила')) addCoins(5);
-};
-shopBtn.addEventListener('pointerdown', (e) => {
+shopBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 stopAllGames();
 activeMode = 'shop';
 renderShop();
 shopScreen.style.display = 'flex';
 });
-document.getElementById('shop-back-btn').addEventListener('pointerdown', (e) => {
+document.getElementById('shop-back-btn').addEventListener('click', (e) => {
 e.stopPropagation();
 shopScreen.style.display = 'none';
 backToCats();
@@ -910,7 +918,7 @@ bonusBtn.className = 'games-btn';
 bonusBtn.style.background = 'linear-gradient(45deg, #00c6ff, #0072ff)';
 bonusBtn.innerText = '🎁 Бонус от меня (+25 🐾)';
 shopScreen.querySelector('.btn-stack').prepend(bonusBtn);
-bonusBtn.addEventListener('pointerdown', (e) => {
+bonusBtn.addEventListener('click', (e) => {
 e.stopPropagation();
 addCoins(25);
 spawnClickHearts(e.clientX, e.clientY);
@@ -920,78 +928,3 @@ bonusBtn.style.display = 'none';
 </script>
 </body>
 </html>
-<script>
-<script>
-(function() {
-  let c = Number(localStorage.getItem('sonya_coins') || 0);
-  let owned = new Array();
-  try { owned = JSON.parse(localStorage.getItem('sonya_items')) || new Array(); } catch(e) { owned = new Array(); }
-  const items = new Array(
-    { id: 'straw', icon: '🍓', name: 'Клубничка в шоколаде', price: 15 },
-    { id: 'bubble', icon: '🧋', name: 'Бабл-ти', price: 25 },
-    { id: 'cake', icon: '🍰', name: 'Нежный тортик', price: 40 },
-    { id: 'sushi', icon: '🍣', name: 'Сет роллов', price: 60 },
-    { id: 'flowers', icon: '💐', name: 'Букет пионов', price: 75 },
-    { id: 'plush', icon: '🧸', name: 'Огромный мишка', price: 90 },
-    { id: 'crown', icon: '👑', name: 'Корона принцессы', price: 150 },
-    { id: 'ring', icon: '💍', name: 'Волшебное колечко', price: 200 }
-  );
-  const screen = document.createElement('div');
-  screen.className = 'mini-game-screen';
-  screen.style.zIndex = '60';
-  screen.innerHTML = `<div class="game-header"><div class="game-title">Магазин для Соняши 🛍️</div><div style="font-size:14px;color:#ffd6e7;">Зарабатывай 🐾 в играх и покупай вкусняшки!</div></div><div id="clean-shop-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;max-height:46vh;overflow-y:auto;padding:5px;touch-action:pan-y;margin-bottom:15px;"></div><div class="btn-stack"><button class="games-btn" id="clean-bonus-btn" style="background:linear-gradient(45deg,#00c6ff,#0072ff);">🎁 Бонус от меня (+25 🐾)</button><button class="back-btn" id="clean-shop-back">← Назад к котикам ❤️</button></div>`;
-  document.body.appendChild(screen);
-  function drawShop() {
-    c = Number(localStorage.getItem('sonya_coins') || 0);
-    const grid = document.getElementById('clean-shop-grid');
-    grid.innerHTML = '';
-    items.forEach(it => {
-      const ok = owned.includes(it.id);
-      const card = document.createElement('div');
-      card.style.cssText = 'background:rgba(255,255,255,0.12);border:2px solid ' + (ok ? '#4cd964' : '#ff4d88') + ';border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;';
-      card.innerHTML = `<div style="font-size:36px;">${it.icon}</div><div style="font-size:13px;font-weight:800;">${it.name}</div><div style="font-size:13px;font-weight:900;color:${ok ? '#4cd964' : '#ffd200'};">${ok ? 'Куплено ✅' : '🐾 ' + it.price}</div>`;
-      card.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        if (ok) return;
-        if (c < it.price) { alert('Не хватает Мур-коинов 🐾! Поиграй ещё немного ❤️'); return; }
-        c -= it.price;
-        localStorage.setItem('sonya_coins', c);
-        const bal = document.getElementById('coin-bal');
-        if (bal) bal.innerText = c;
-        owned.push(it.id);
-        localStorage.setItem('sonya_items', JSON.stringify(owned));
-        drawShop();
-      });
-      grid.appendChild(card);
-    });
-  }
-  document.getElementById('clean-bonus-btn').addEventListener('pointerdown', function(e) {
-    e.stopPropagation();
-    c = Number(localStorage.getItem('sonya_coins') || 0) + 25;
-    localStorage.setItem('sonya_coins', c);
-    const bal = document.getElementById('coin-bal');
-    if (bal) bal.innerText = c;
-    this.style.display = 'none';
-    drawShop();
-  });
-  document.getElementById('clean-shop-back').addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    screen.style.display = 'none';
-    document.getElementById('final-screen').style.display = 'flex';
-  });
-  setInterval(() => {
-    const oldBtn = Array.from(document.querySelectorAll('button')).find(b => b.innerText.includes('Магазин') && !b.dataset.replaced);
-    if (oldBtn) {
-      const freshBtn = oldBtn.cloneNode(true);
-      freshBtn.dataset.replaced = '1';
-      oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
-      freshBtn.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        document.querySelectorAll('.mini-game-screen, #final-screen').forEach(el => el.style.display = 'none');
-        screen.style.display = 'flex';
-        drawShop();
-      });
-    }
-  }, 400);
-})();
-</script>
